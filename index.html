@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Vantage | 2024 vs 2025 Executive Report</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { slate: { 850: '#1e293b' } }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+        .sidebar-scroll::-webkit-scrollbar-track { background: #1e293b; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .transition-all-300 { transition: all 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="h-screen flex overflow-hidden text-slate-800">
+
+    <div class="md:hidden fixed w-full bg-slate-900 text-white z-50 flex justify-between items-center p-4 shadow-md">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-indigo-400"></i>
+            <span class="font-bold text-lg">HR Vantage</span>
+        </div>
+        <button id="mobileMenuBtn" class="text-gray-300 hover:text-white">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </div>
+
+    <aside id="sidebar" class="bg-slate-900 text-slate-300 w-80 flex-shrink-0 flex flex-col fixed md:relative h-full z-40 transition-transform transform -translate-x-full md:translate-x-0 border-r border-slate-800">
+        <div class="h-16 flex items-center px-6 border-b border-slate-800 bg-slate-900 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-1.5 rounded-lg shadow-lg shadow-indigo-900/50">
+                    <i class="fa-solid fa-chart-simple text-white text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-white tracking-wide leading-tight">HR Vantage</h1>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wider font-medium">Analytics Suite</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 border-b border-slate-800 shrink-0">
+            <div class="relative">
+                <i class="fa-solid fa-search absolute left-3 top-3 text-slate-500 text-sm"></i>
+                <input type="text" id="metricSearch" placeholder="Search metrics..." 
+                    class="w-full bg-slate-800 text-sm text-white placeholder-slate-500 rounded-lg pl-9 pr-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 border border-slate-700 transition-colors shadow-inner">
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto sidebar-scroll p-2 space-y-0.5" id="sidebarList">
+            </div>
+
+        <div class="p-4 bg-slate-950 border-t border-slate-800 text-xs text-slate-500 shrink-0">
+            <div class="flex justify-between items-center">
+                <span>Data: Main File CSV</span>
+                <span class="bg-indigo-900/50 text-indigo-300 px-2 py-0.5 rounded text-[10px] border border-indigo-900">v2.4</span>
+            </div>
+        </div>
+    </aside>
+
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden glass"></div>
+
+    <main class="flex-1 flex flex-col min-w-0 bg-slate-50 h-full overflow-hidden pt-16 md:pt-0 relative">
+        <header class="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 flex-shrink-0 shadow-sm z-10">
+            <div class="flex items-center text-sm text-gray-500">
+                <span class="hover:text-gray-700 cursor-pointer">Dashboards</span>
+                <i class="fa-solid fa-chevron-right text-xs mx-2 text-gray-300"></i>
+                <span class="text-indigo-600 font-medium bg-indigo-50 px-2 py-1 rounded-md">Comparative Analysis (2024 vs 2025)</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="h-8 w-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs shadow-md">
+                    HR
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar" id="mainScroll">
+            <div class="max-w-7xl mx-auto space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-gray-200/60">
+                    <div>
+                        <h2 id="metricTitle" class="text-2xl font-bold text-gray-800 tracking-tight">Select a Metric</h2>
+                        <p id="metricSubtitle" class="text-gray-500 mt-1 text-sm">View comprehensive breakdown and year-over-year growth.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-blue-500"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total 2024</p>
+                                <h3 id="total2024" class="text-3xl font-bold text-gray-800 mt-1 tracking-tight">0</h3>
+                            </div>
+                            <div class="p-2.5 bg-blue-50 text-blue-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-indigo-500"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total 2025</p>
+                                <h3 id="total2025" class="text-3xl font-bold text-gray-800 mt-1 tracking-tight">0</h3>
+                            </div>
+                            <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-lg group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                <i class="fa-regular fa-calendar-plus"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-emerald-500" id="varianceBorder"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">YoY Variance</p>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <h3 id="totalVariance" class="text-3xl font-bold text-gray-800 tracking-tight">0%</h3>
+                                    <span id="varianceIndicator" class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 uppercase">
+                                        <i class="fa-solid fa-minus mr-1"></i>0
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition-colors" id="varianceIconBg">
+                                <i class="fa-solid fa-chart-line" id="varianceIcon"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-gray-800">Trend Analysis</h3>
+                        <div class="flex gap-4">
+                             <div class="flex items-center gap-1.5 text-xs font-medium text-gray-600">
+                                <span class="w-3 h-3 rounded bg-blue-500"></span> 2024
+                             </div>
+                             <div class="flex items-center gap-1.5 text-xs font-medium text-gray-600">
+                                <span class="w-3 h-3 rounded bg-indigo-600"></span> 2025
+                             </div>
+                        </div>
+                    </div>
+                    <div class="relative h-80 w-full">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-800">Detailed Breakdown by Unit</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-xs font-bold text-gray-500 uppercase bg-gray-50 border-b border-gray-100 tracking-wider">
+                                    <th class="px-6 py-4">Unit</th>
+                                    <th class="px-6 py-4 text-right">2024 Value</th>
+                                    <th class="px-6 py-4 text-right">2025 Value</th>
+                                    <th class="px-6 py-4 text-right">Difference</th>
+                                    <th class="px-6 py-4 text-right">% Change</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailsTableBody" class="text-sm text-gray-700 divide-y divide-gray-100">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="h-10"></div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // DATA PROCESSING
+        // ==========================================
+        
+        // Full processed dataset from CSV
+        const rawData = [{"metric": "Average Total strength", "data2024": {"SFCO": 155.0, "SFF": 2100.0, "SFW": 820.0, "SFJ": 1150.0}, "data2025": {"SFCO": 161.0, "SFF": 2194.0, "SFW": 802.0, "SFJ": 1535.0}, "type": "count"}, {"metric": "Average working days (New joiners included)", "data2024": {"SFCO": 275.0, "SFF": 265.0, "SFW": 265.0, "SFJ": 270.0}, "data2025": {"SFCO": 265.0, "SFF": 272.0, "SFW": 272.0, "SFJ": 270.0}, "type": "count"}, {"metric": "Attendance bonus", "data2024": {"SFCO": 0.0, "SFF": 8190025.0, "SFW": 2599750.0, "SFJ": 6542875.0}, "data2025": {"SFCO": 0.0, "SFF": 945877.2727272728, "SFW": 280400.0, "SFJ": 725902.2727272726}, "type": "currency"}, {"metric": "Average late days", "data2024": {"SFCO": 58.0, "SFF": 21.0, "SFW": 27.0, "SFJ": 28.0}, "data2025": {"SFCO": 45.0, "SFF": 18.0, "SFW": 25.0, "SFJ": 30.0}, "type": "count"}, {"metric": "Average late %", "data2024": {"SFCO": 23.0, "SFF": 9.0, "SFW": 11.0, "SFJ": 11.0}, "data2025": {"SFCO": 19.0, "SFF": 8.0, "SFW": 10.0, "SFJ": 13.0}, "type": "percent"}, {"metric": "Average early out days", "data2024": {"SFCO": 32.0, "SFF": 31.0, "SFW": 25.0, "SFJ": 6.0}, "data2025": {"SFCO": 30.0, "SFF": 29.0, "SFW": 19.0, "SFJ": 9.0}, "type": "count"}, {"metric": "Average late % of staff", "data2024": {"SFCO": 23.0, "SFF": 13.0, "SFW": 19.0, "SFJ": 18.0}, "data2025": {"SFCO": 30.0, "SFF": 10.0, "SFW": 16.0, "SFJ": 20.0}, "type": "percent"}, {"metric": "Average late % of worker", "data2024": {"SFCO": 0.0, "SFF": 7.0, "SFW": 8.0, "SFJ": 9.0}, "data2025": {"SFCO": 0.0, "SFF": 7.0, "SFW": 7.6, "SFJ": 11.0}, "type": "percent"}, {"metric": "No of staff entitled for CL-SL", "data2024": {"SFCO": 17.0, "SFF": 203.0, "SFW": 95.0, "SFJ": 4.0}, "data2025": {"SFCO": 13.0, "SFF": 221.0, "SFW": 14.0, "SFJ": 2.0}, "type": "count"}, {"metric": "No of worker entitled for CL-SL", "data2024": {"SFCO": 0.0, "SFF": 1186.0, "SFW": 386.0, "SFJ": 1176.0}, "data2025": {"SFCO": 0.0, "SFF": 1250.0, "SFW": 525.0, "SFJ": 1214.0}, "type": "count"}, {"metric": "CL-SL payble amount staff", "data2024": {"SFCO": 121355.0, "SFF": 679412.0, "SFW": 516106.0, "SFJ": 27723.0}, "data2025": {"SFCO": 86030.0, "SFF": 3593085.0, "SFW": 101867.0, "SFJ": 20307.0}, "type": "count"}, {"metric": "CL-SL payble amount worker", "data2024": {"SFCO": 0.0, "SFF": 5180147.0, "SFW": 2299576.0, "SFJ": 6579726.0}, "data2025": {"SFCO": 0.0, "SFF": 9803928.0, "SFW": 3966849.0, "SFJ": 9230939.0}, "type": "count"}, {"metric": "CL-SL payable days staff", "data2024": {"SFCO": 227.0, "SFF": 2169.0, "SFW": 1102.0, "SFJ": 46.0}, "data2025": {"SFCO": 152.0, "SFF": 3433.0, "SFW": 169.0, "SFJ": 33.0}, "type": "count"}, {"metric": "CL-SL payable days worker", "data2024": {"SFCO": 0.0, "SFF": 9340.0, "SFW": 5190.0, "SFJ": 14273.0}, "data2025": {"SFCO": 0.0, "SFF": 1250.0, "SFW": 525.0, "SFJ": 1214.0}, "type": "count"}, {"metric": "No of staff entitled for EL", "data2024": {"SFCO": 128.0, "SFF": 221.0, "SFW": 128.0, "SFJ": 159.0}, "data2025": {"SFCO": 130.0, "SFF": 214.0, "SFW": 137.0, "SFJ": 149.0}, "type": "count"}, {"metric": "No of worker entitled for EL", "data2024": {"SFCO": 0.0, "SFF": 1250.0, "SFW": 362.0, "SFJ": 974.0}, "data2025": {"SFCO": 0.0, "SFF": 1480.0, "SFW": 449.0, "SFJ": 1047.0}, "type": "count"}, {"metric": "EL payble amount staff", "data2024": {"SFCO": 3217568.0, "SFF": 3593085.0, "SFW": 2045244.0, "SFJ": 2950754.0}, "data2025": {"SFCO": 3528197.0, "SFF": 3502743.0, "SFW": 2292264.0, "SFJ": 2581821.0}, "type": "count"}, {"metric": "EL payble amount worker", "data2024": {"SFCO": 0.0, "SFF": 9803928.0, "SFW": 2621794.0, "SFJ": 7537093.0}, "data2025": {"SFCO": 0.0, "SFF": 12824402.0, "SFW": 3943136.0, "SFJ": 8752933.0}, "type": "count"}, {"metric": "EL payable days staff", "data2024": {"SFCO": 2038.0, "SFF": 3433.0, "SFW": 2104.0, "SFJ": 2689.0}, "data2025": {"SFCO": 2115.4, "SFF": 3360.3, "SFW": 2219.68, "SFJ": 2407.0}, "type": "count"}, {"metric": "EL payable days worker", "data2024": {"SFCO": 0.0, "SFF": 21389.0, "SFW": 5930.0, "SFJ": 16277.0}, "data2025": {"SFCO": 0.0, "SFF": 26298.0, "SFW": 8402.96, "SFJ": 17743.0}, "type": "count"}, {"metric": "Average absenteeism rate", "data2024": {"SFCO": 0.23, "SFF": 0.29, "SFW": 0.46, "SFJ": 0.1705}, "data2025": {"SFCO": 0.6868545454545455, "SFF": 2.0665454545454547, "SFW": 2.1572727272727272, "SFJ": 1.083709090909091}, "type": "percent"}, {"metric": "Average biological age of employees", "data2024": {"SFCO": 11.0, "SFF": 33.0, "SFW": 31.0, "SFJ": 31.0}, "data2025": {"SFCO": 37.18181818181818, "SFF": 33.17363636363636, "SFW": 33.12818181818182, "SFJ": 31.92727272727273}, "type": "count"}, {"metric": "Average length of service of employees", "data2024": {"SFCO": 7.56, "SFF": 4.17, "SFW": 3.7, "SFJ": 2.83}, "data2025": {"SFCO": 8.12909090909091, "SFF": 4.380909090909092, "SFW": 3.890000000000001, "SFJ": 3.222727272727272}, "type": "count"}, {"metric": "Breakfast allowance", "data2024": {"SFCO": 3850.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 2280.0}, "data2025": {"SFCO": 1180.0, "SFF": 5890.0, "SFW": 6518.0, "SFJ": 2683.0}, "type": "currency"}, {"metric": "Dinner allowance and Night allowance", "data2024": {"SFCO": 208790.0, "SFF": 428160.0, "SFW": 0.0, "SFJ": 858044.0}, "data2025": {"SFCO": 24804.545454545456, "SFF": 33285.90909090909, "SFW": 17174.136363636364, "SFJ": 53440.545454545456}, "type": "currency"}, {"metric": "External cleaning service amount", "data2024": {"SFCO": 0.0, "SFF": 8555955.0, "SFW": 2999185.0, "SFJ": 4345169.0}, "data2025": {"SFCO": 0.0, "SFF": 6003298.0, "SFW": 2648287.0, "SFJ": 2719014.0}, "type": "count"}, {"metric": "External security service amount", "data2024": {"SFCO": 1509346.0, "SFF": 3529109.0, "SFW": 0.0, "SFJ": 2712330.0}, "data2025": {"SFCO": 10.0, "SFF": 18.0, "SFW": 0.0, "SFJ": 12.363636363636363}, "type": "count"}, {"metric": "Employee (Female)", "data2024": {"SFCO": 12.0, "SFF": 1347.0, "SFW": 178.0, "SFJ": 860.0}, "data2025": {"SFCO": 7.090909090909091, "SFF": 1340.5454545454545, "SFW": 159.1818181818182, "SFJ": 868.4545454545455}, "type": "count"}, {"metric": "Employee (Male)", "data2024": {"SFCO": 146.0, "SFF": 860.0, "SFW": 600.0, "SFJ": 675.0}, "data2025": {"SFCO": 158.0, "SFF": 914.8181818181818, "SFW": 658.0909090909091, "SFJ": 678.6363636363636}, "type": "count"}, {"metric": "Employee (service length 5 years or above)", "data2024": {"SFCO": 14.0, "SFF": 753.0, "SFW": 244.0, "SFJ": 386.0}, "data2025": {"SFCO": 85.9090909090909, "SFF": 671.2727272727273, "SFW": 241.0, "SFJ": 414.54545454545456}, "type": "count"}, {"metric": "Employee (service length below 5 years)", "data2024": {"SFCO": 14.0, "SFF": 1455.0, "SFW": 538.0, "SFJ": 1145.0}, "data2025": {"SFCO": 71.18181818181819, "SFF": 1563.5454545454545, "SFW": 576.3636363636364, "SFJ": 1129.3636363636365}, "type": "count"}, {"metric": "Employee (staff)", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 161.0, "SFF": 338.0, "SFW": 194.0, "SFJ": 210.0}, "type": "count"}, {"metric": "Employee (worker)", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 0.0, "SFF": 1930.0, "SFW": 625.0, "SFJ": 1340.0}, "type": "count"}, {"metric": "Employee retention number", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 2.636363636363636, "SFF": 65.36363636363636, "SFW": 17.636363636363637, "SFJ": 48.63636363636363}, "type": "count"}, {"metric": "Employee retention rate", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 90.9090909090909, "SFF": 95.06181818181818, "SFW": 94.83636363636364, "SFJ": 96.80363636363636}, "type": "percent"}, {"metric": "Employee turnover number/Outgoing people", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 2.636363636363636, "SFF": 59.90909090909091, "SFW": 15.363636363636363, "SFJ": 46.63636363636363}, "type": "count"}, {"metric": "Employee turnover rate", "data2024": {"SFCO": 0.0358, "SFF": 5.5964, "SFW": 2.8592, "SFJ": 0.3569}, "data2025": {"SFCO": 1.6827272727272726, "SFF": 2.685454545454545, "SFW": 1.8690909090909087, "SFJ": 3.1345454545454547}, "type": "percent"}, {"metric": "Employee turnover rate: maternity", "data2024": {"SFCO": 0.0, "SFF": 22.0, "SFW": 9.0, "SFJ": 6.0}, "data2025": {"SFCO": 0.0, "SFF": 0.629090909090909, "SFW": 0.0909090909090909, "SFJ": 0.1818181818181818}, "type": "percent"}, {"metric": "Festival bonus", "data2024": {"SFCO": 4550695.0, "SFF": 31584247.0, "SFW": 16721978.0, "SFJ": 22962764.0}, "data2025": {"SFCO": 498272.7272727273, "SFF": 3259679.9090909087, "SFW": 1241021.7272727273, "SFJ": 2335593.727272727}, "type": "currency"}, {"metric": "Gross salary & other charges (External Cleaning service)", "data2024": {"SFCO": 0.0, "SFF": 8656996.0, "SFW": 2589583.0, "SFJ": 4345169.0}, "data2025": {"SFCO": 0.0, "SFF": 545754.3636363636, "SFW": 240753.36363636365, "SFJ": 247183.09090909088}, "type": "currency"}, {"metric": "Gross salary & other charges (External Security service)", "data2024": {"SFCO": 1509346.0, "SFF": 3529109.0, "SFW": 0.0, "SFJ": 2712330.0}, "data2025": {"SFCO": 1509346.0, "SFF": 3483034.0, "SFW": 0.0, "SFJ": 2667509.0}, "type": "currency"}, {"metric": "Gross salary average/per employee", "data2024": {"SFCO": 36690.4566025641, "SFF": 17591.8275, "SFW": 19500.880833333333, "SFJ": 19549.540833333333}, "data2025": {"SFCO": 47684.65972072773, "SFF": 17799.18181818182, "SFW": 38297.36363636364, "SFJ": 19258.119545454545}, "type": "currency"}, {"metric": "Salary increment amount of staff", "data2024": {"SFCO": 0.0, "SFF": 612109.0, "SFW": 414055.0, "SFJ": 381184.0}, "data2025": {"SFCO": 0.0, "SFF": 620600.0, "SFW": 512435.0, "SFJ": 383440.0}, "type": "currency"}, {"metric": "Salary increment amount of worker", "data2024": {"SFCO": 0.0, "SFF": 1281857.0, "SFW": 385066.0, "SFJ": 953189.0}, "data2025": {"SFCO": 0.0, "SFF": 1668555.0, "SFW": 5103386.0, "SFJ": 1145256.0}, "type": "currency"}, {"metric": "Gross salary of incoming employees", "data2024": {"SFCO": 107450.0, "SFF": 1897322.0, "SFW": 799121.0, "SFJ": 1681422.0}, "data2025": {"SFCO": 107136.36363636365, "SFF": 1257747.5454545454, "SFW": 352952.45454545453, "SFJ": 866906.8181818182}, "type": "currency"}, {"metric": "Gross salary of outgoing employees", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 101886.36363636365, "SFF": 1061706.3636363635, "SFW": 246984.7272727273, "SFJ": 809848.2727272726}, "type": "currency"}, {"metric": "Gross salary total of whole workforce of the company", "data2024": {"SFCO": 68127927.0, "SFF": 492358076.0, "SFW": 206664200.0, "SFJ": 352707831.0}, "data2025": {"SFCO": 7857893.909090909, "SFF": 43715314.090909086, "SFW": 17445175.0, "SFJ": 30381663.272727277}, "type": "currency"}, {"metric": "Holiday allowance", "data2024": {"SFCO": 396160.0, "SFF": 65400.0, "SFW": 246490.0, "SFJ": 319426.0}, "data2025": {"SFCO": 78045.45454545454, "SFF": 19166.181818181816, "SFW": 114603.27272727272, "SFJ": 36730.63636363636}, "type": "currency"}, {"metric": "Humanitarian grant (internal fund)", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "type": "currency"}, {"metric": "Job advertisement: Bdjobs", "data2024": {"SFCO": 13170.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "type": "currency"}, {"metric": "Lunch allowance", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 24168.36363636364, "SFF": 4221.363636363636, "SFW": 19722.727272727272, "SFJ": 1062.7272727272727}, "type": "currency"}, {"metric": "Lunch subsidy", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 34598.5, "SFF": 4122.5, "SFW": 19747.85714285714, "SFJ": 5000.0}, "type": "count"}, {"metric": "Maternity benefit", "data2024": {"SFCO": 0.0, "SFF": 2491807.0, "SFW": 390698.0, "SFJ": 2129804.0}, "data2025": {"SFCO": 0.0, "SFF": 371981.8181818182, "SFW": 18103.454545454544, "SFJ": 219897.9090909091}, "type": "count"}, {"metric": "Maternity petitions", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 0.0, "SFF": 5.727272727272728, "SFW": 0.1818181818181818, "SFJ": 5.545454545454546}, "type": "count"}, {"metric": "Mobile allowance", "data2024": {"SFCO": 406450.0, "SFF": 87750.0, "SFW": 108137.0, "SFJ": 101200.0}, "data2025": {"SFCO": 42872.72727272727, "SFF": 7690.909090909091, "SFW": 10363.636363636364, "SFJ": 8100.0}, "type": "currency"}, {"metric": "New hires/Incoming/New recruited employees (total new entry in ERP)", "data2024": {"SFCO": 21.0, "SFF": 817.0, "SFW": 328.0, "SFJ": 538.0}, "data2025": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "type": "count"}, {"metric": "Overtime expenses", "data2024": {"SFCO": 0.0, "SFF": 78782262.0, "SFW": 30195119.0, "SFJ": 60720439.0}, "data2025": {"SFCO": 0.0, "SFF": 5751884.181818182, "SFW": 2712475.0, "SFJ": 2416259.9090909087}, "type": "currency"}, {"metric": "Overtime hours", "data2024": {"SFCO": 0.0, "SFF": 1092975.0, "SFW": 376233.0, "SFJ": 828844.0}, "data2025": {"SFCO": 0.0, "SFF": 75240.0, "SFW": 37160.63636363636, "SFJ": 37413.63636363636}, "type": "count"}, {"metric": "Service benefit/gratuity", "data2024": {"SFCO": 1873686.0, "SFF": 10419085.0, "SFW": 2412664.0, "SFJ": 2030048.0}, "data2025": {"SFCO": 300933.9390909091, "SFF": 1025930.3636363636, "SFW": 261548.88, "SFJ": 226871.7272727273}, "type": "count"}, {"metric": "Tiffin/iftar allowance", "data2024": {"SFCO": 358625.0, "SFF": 5409934.0, "SFW": 3248749.0, "SFJ": 3283715.0}, "data2025": {"SFCO": 49257.27272727273, "SFF": 548332.2727272727, "SFW": 498066.8181818182, "SFJ": 248591.81818181815}, "type": "currency"}, {"metric": "Transportation", "data2024": {"SFCO": 0.0, "SFF": 0.0, "SFW": 0.0, "SFJ": 0.0}, "data2025": {"SFCO": 262750.9090909091, "SFF": 91280.18181818182, "SFW": 136176.0, "SFJ": 64277.90909090909}, "type": "count"}];
+
+        // Formatters
+        const formatCurrency = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BDT', maximumFractionDigits: 0 }).format(val);
+        const formatNumber = (val) => new Intl.NumberFormat('en-US').format(val);
+        const formatPercent = (val) => val.toFixed(1) + '%';
+
+        const getFormatter = (type) => {
+            if (type === 'currency') return formatCurrency;
+            if (type === 'percent') return formatPercent;
+            return formatNumber;
+        }
+
+        // State
+        let currentChart = null;
+        let selectedIndex = 0;
+
+        // UI Functions
+        function init() {
+            renderSidebar();
+            loadMetric(0);
+            
+            document.getElementById('metricSearch').addEventListener('input', (e) => renderSidebar(e.target.value));
+            
+            // Mobile Menu Logic
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            mobileBtn.addEventListener('click', () => {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            });
+
+            overlay.addEventListener('click', () => {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            });
+        }
+
+        function renderSidebar(filter = "") {
+            const list = document.getElementById('sidebarList');
+            list.innerHTML = "";
+
+            rawData.forEach((item, index) => {
+                if (item.metric.toLowerCase().includes(filter.toLowerCase())) {
+                    const btn = document.createElement('button');
+                    const isActive = index === selectedIndex;
+                    
+                    btn.className = `w-full text-left px-4 py-3 rounded-md text-xs font-medium transition-all-300 flex items-center justify-between group mx-1 my-0.5 max-w-[95%] ${
+                        isActive 
+                        ? 'bg-slate-800 text-white border-l-2 border-indigo-500 shadow-sm' 
+                        : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    }`;
+                    
+                    btn.innerHTML = `
+                        <span class="truncate pr-2">${item.metric}</span>
+                        ${isActive ? '<i class="fa-solid fa-chevron-right text-[10px] text-indigo-400"></i>' : ''}
+                    `;
+                    
+                    btn.onclick = () => {
+                        selectedIndex = index;
+                        renderSidebar(filter);
+                        loadMetric(index);
+                        
+                        if (window.innerWidth < 768) {
+                            document.getElementById('sidebar').classList.add('-translate-x-full');
+                            document.getElementById('sidebarOverlay').classList.add('hidden');
+                        }
+                    };
+                    
+                    list.appendChild(btn);
+                }
+            });
+        }
+
+        function loadMetric(index) {
+            const data = rawData[index];
+            const formatter = getFormatter(data.type);
+
+            document.getElementById('metricTitle').textContent = data.metric;
+            document.getElementById('metricSubtitle').textContent = `Comparative analysis of ${data.metric.toLowerCase()} across units.`;
+
+            // Calculate Totals
+            const total24 = Object.values(data.data2024).reduce((a, b) => a + b, 0);
+            const total25 = Object.values(data.data2025).reduce((a, b) => a + b, 0);
+            
+            document.getElementById('total2024').textContent = formatter(total24);
+            document.getElementById('total2025').textContent = formatter(total25);
+
+            // Calculate Variance
+            let variancePct = 0;
+            if (total24 !== 0) {
+                variancePct = ((total25 - total24) / total24) * 100;
+            } else if (total25 > 0) {
+                variancePct = 100;
+            }
+
+            const varianceEl = document.getElementById('totalVariance');
+            const varianceInd = document.getElementById('varianceIndicator');
+            const varianceIcon = document.getElementById('varianceIcon');
+            const varianceIconBg = document.getElementById('varianceIconBg');
+            const varianceBorder = document.getElementById('varianceBorder');
+
+            varianceEl.textContent = Math.abs(variancePct).toFixed(1) + '%';
+            
+            if (variancePct >= 0) {
+                varianceInd.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase";
+                varianceInd.innerHTML = `<i class="fa-solid fa-arrow-up mr-1"></i> Increase`;
+                varianceIcon.className = "fa-solid fa-arrow-trend-up";
+                varianceIconBg.className = "p-2.5 bg-emerald-50 text-emerald-600 rounded-lg";
+                varianceBorder.className = "absolute right-0 top-0 h-full w-1 bg-emerald-500";
+            } else {
+                varianceInd.className = "text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 uppercase";
+                varianceInd.innerHTML = `<i class="fa-solid fa-arrow-down mr-1"></i> Decrease`;
+                varianceIcon.className = "fa-solid fa-arrow-trend-down";
+                varianceIconBg.className = "p-2.5 bg-rose-50 text-rose-600 rounded-lg";
+                varianceBorder.className = "absolute right-0 top-0 h-full w-1 bg-rose-500";
+            }
+
+            updateChart(data);
+            updateTable(data, formatter);
+        }
+
+        function updateChart(data) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const categories = ['SFCO', 'SFF', 'SFW', 'SFJ'];
+            const val24 = categories.map(c => data.data2024[c] || 0);
+            const val25 = categories.map(c => data.data2025[c] || 0);
+
+            currentChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [
+                        {
+                            label: '2024',
+                            data: val24,
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 6,
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.8
+                        },
+                        {
+                            label: '2025',
+                            data: val25,
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6,
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            padding: 12,
+                            titleFont: { family: 'Inter', size: 13 },
+                            bodyFont: { family: 'Inter', size: 13 },
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) label += ': ';
+                                    if (context.parsed.y !== null) {
+                                        if(data.type === 'currency') {
+                                            label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BDT' }).format(context.parsed.y);
+                                        } else {
+                                            label += new Intl.NumberFormat('en-US').format(context.parsed.y);
+                                            if(data.type === 'percent') label += '%';
+                                        }
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9', drawBorder: false },
+                            ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false, drawBorder: false },
+                            ticks: { font: { family: 'Inter', size: 12, weight: '600' }, color: '#475569' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTable(data, formatter) {
+            const tbody = document.getElementById('detailsTableBody');
+            tbody.innerHTML = "";
+            
+            const categories = ['SFCO', 'SFF', 'SFW', 'SFJ'];
+
+            categories.forEach(cat => {
+                const v24 = data.data2024[cat] || 0;
+                const v25 = data.data2025[cat] || 0;
+                const diff = v25 - v24;
+                
+                let pctChange = 0;
+                if(v24 !== 0) pctChange = ((diff / v24) * 100);
+                else if(v25 !== 0) pctChange = 100;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-gray-50 transition-colors group";
+                
+                let pctClass = "text-gray-500";
+                if(pctChange > 0) pctClass = "text-emerald-600 font-bold";
+                if(pctChange < 0) pctClass = "text-rose-600 font-bold";
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-bold text-gray-800 group-hover:text-indigo-600 transition-colors">${cat}</td>
+                    <td class="px-6 py-4 text-right text-gray-500 font-medium">${formatter(v24)}</td>
+                    <td class="px-6 py-4 text-right text-gray-900 font-bold">${formatter(v25)}</td>
+                    <td class="px-6 py-4 text-right font-medium ${diff > 0 ? 'text-emerald-600' : (diff < 0 ? 'text-rose-600' : 'text-gray-400')}">
+                        ${diff > 0 ? '+' : ''}${formatter(diff)}
+                    </td>
+                    <td class="px-6 py-4 text-right ${pctClass}">
+                        ${pctChange.toFixed(1)}%
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

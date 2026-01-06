@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Vantage Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            background: linear-gradient(to bottom, #1e3a8a, #1e40af);
+            color: white;
+            width: 280px;
+            height: 100vh;
+            overflow-y: auto;
+            transition: width 0.4s ease, padding 0.4s ease;
+            padding: 30px 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+        }
+        .sidebar.hidden {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .logo h2 {
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar li {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .sidebar li:hover, .sidebar li.active {
+            background-color: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+        .toggle-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            width: 100%;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .toggle-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        .header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #1e3a8a;
+            font-weight: 700;
+            margin: 0;
+        }
+        .header h2 {
+            color: #4b5563;
+            font-weight: 500;
+            margin: 10px 0 0;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            height: 100%;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+        }
+        .card-body {
+            padding: 30px;
+            text-align: center;
+        }
+        .card h5 {
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        .card h4 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .variance-card h4 {
+            font-size: 1.8rem;
+        }
+        .text-success { color: #10b981 !important; }
+        .text-danger { color: #ef4444 !important; }
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin: 40px 0;
+        }
+        h4 {
+            color: #1e3a8a;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        .table thead {
+            background: #1e3a8a;
+            color: white;
+        }
+        .table thead th {
+            font-weight: 600;
+            padding: 15px;
+        }
+        .table tbody td {
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar" class="sidebar">
+        <div class="logo">
+            <h2>HR Vantage</h2>
+            <p class="text-light opacity-75">Analytics Suite</p>
+        </div>
+        <button class="toggle-btn" onclick="toggleSidebar()">← Hide Menu</button>
+        <ul id="metricList">
+            <li onclick="loadMetric('Average Total strength')">Average Total strength</li><li onclick="loadMetric('Average working days (New joiners included)')">Average working days (New joiners included)</li><li onclick="loadMetric('Attendance bonus:')">Attendance bonus:</li><li onclick="loadMetric('Average late days')">Average late days</li><li onclick="loadMetric('Average late %')">Average late %</li><li onclick="loadMetric('Average early out days')">Average early out days</li><li onclick="loadMetric('Average late % of staff')">Average late % of staff</li><li onclick="loadMetric('Average late % of worker')">Average late % of worker</li><li onclick="loadMetric('No of staff entitled for CL-SL')">No of staff entitled for CL-SL</li><li onclick="loadMetric('No of worker entitled for CL-SL')">No of worker entitled for CL-SL</li><li onclick="loadMetric('CL-SL payble amount staff')">CL-SL payble amount staff</li><li onclick="loadMetric('CL-SL payble amount worker')">CL-SL payble amount worker</li><li onclick="loadMetric('CL-SL payable days staff')">CL-SL payable days staff</li><li onclick="loadMetric('CL-SL payable days worker')">CL-SL payable days worker</li><li onclick="loadMetric('No of staff entitled for EL')">No of staff entitled for EL</li><li onclick="loadMetric('No of worker entitled for EL')">No of worker entitled for EL</li><li onclick="loadMetric('EL payble amount staff')">EL payble amount staff</li><li onclick="loadMetric('EL payble amount worker')">EL payble amount worker</li><li onclick="loadMetric('EL payable days staff')">EL payable days staff</li><li onclick="loadMetric('EL payable days worker')">EL payable days worker</li><li onclick="loadMetric('Average absenteeism rate')">Average absenteeism rate</li><li onclick="loadMetric('Average biological age of employees:')">Average biological age of employees:</li><li onclick="loadMetric('Average length of service of employees:')">Average length of service of employees:</li><li onclick="loadMetric('Breakfast allowance:')">Breakfast allowance:</li><li onclick="loadMetric('Dinner allowance and Night allowance')">Dinner allowance and Night allowance</li><li onclick="loadMetric('External cleaning service amount')">External cleaning service amount</li><li onclick="loadMetric('External security service amount')">External security service amount</li><li onclick="loadMetric('Employee (Female):')">Employee (Female):</li><li onclick="loadMetric('Employee (Male):')">Employee (Male):</li><li onclick="loadMetric('Employee (service length 5 years or above):')">Employee (service length 5 years or above):</li><li onclick="loadMetric('Employee (service length below 5 years):')">Employee (service length below 5 years):</li><li onclick="loadMetric('Employee (staff):')">Employee (staff):</li><li onclick="loadMetric('Employee (worker):')">Employee (worker):</li><li onclick="loadMetric('Employee retention number')">Employee retention number</li><li onclick="loadMetric('Employee retention rate')">Employee retention rate</li><li onclick="loadMetric('Employee turnover number/Outgoing people')">Employee turnover number/Outgoing people</li><li onclick="loadMetric('Employee turnover rate')">Employee turnover rate</li><li onclick="loadMetric('Employee turnover rate: maternity')">Employee turnover rate: maternity</li><li onclick="loadMetric('Festival bonus')">Festival bonus</li><li onclick="loadMetric('Gross salary & other charges (External Cleaning service):')">Gross salary & other charges (External Cleaning service):</li><li onclick="loadMetric('Gross salary & other charges (External Security service):')">Gross salary & other charges (External Security service):</li><li onclick="loadMetric('Gross salary average/per employee:')">Gross salary average/per employee:</li><li onclick="loadMetric('Salary increment amount of staff')">Salary increment amount of staff</li><li onclick="loadMetric('Salary increment amount of worker')">Salary increment amount of worker</li><li onclick="loadMetric('Gross salary of incoming employees:')">Gross salary of incoming employees:</li><li onclick="loadMetric('Gross salary of outgoing employees:')">Gross salary of outgoing employees:</li><li onclick="loadMetric('Gross salary total of whole workforce of the company:')">Gross salary total of whole workforce of the company:</li><li onclick="loadMetric('Holiday allowance')">Holiday allowance</li><li onclick="loadMetric('Humanitarian grant (internal fund):')">Humanitarian grant (internal fund):</li><li onclick="loadMetric('Job advertisement: Bdjobs')">Job advertisement: Bdjobs</li><li onclick="loadMetric('Lunch allowance:')">Lunch allowance:</li><li onclick="loadMetric('Lunch subsidy')">Lunch subsidy</li><li onclick="loadMetric('Maternity benefit:')">Maternity benefit:</li><li onclick="loadMetric('Maternity petitions:')">Maternity petitions:</li><li onclick="loadMetric('Mobile allowance:')">Mobile allowance:</li><li onclick="loadMetric('New hires/Incoming/New recruited employees (total new entry in ERP):')">New hires/Incoming/New recruited employees (total new entry in ERP):</li><li onclick="loadMetric('Overtime expenses:')">Overtime expenses:</li><li onclick="loadMetric('Overtime hours:')">Overtime hours:</li><li onclick="loadMetric('Service benefit/gratuity')">Service benefit/gratuity</li><li onclick="loadMetric('Tiffin/iftar allowance:')">Tiffin/iftar allowance:</li><li onclick="loadMetric('Transportation')">Transportation</li>
+        </ul>
+    </div>
+    <div class="main">
+        <div class="header">
+            <h1>HR Vantage ANALYTICS SUITE</h1>
+            <h2>Dashboards > Comparative Analysis (2024 vs 2025)</h2>
+        </div>
+        <div id="content" class="mt-4"></div>
+        
+        <h4>Trend Analysis</h4>
+        <div class="chart-container">
+            <canvas id="trendChart" height="100"></canvas>
+        </div>
+        
+        <h4>Detailed Breakdown by Unit</h4>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>UNIT</th>
+                        <th>2024 VALUE</th>
+                        <th>2025 VALUE</th>
+                        <th>DIFFERENCE</th>
+                        <th>% CHANGE</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        var data = {"Average Total strength": {"2024_SFCO": "155", "2024_SFF": "2100", "2024_SFW": "820", "2024_SFJ": "1150", "2025_SFCO": "161", "2025_SFF": "2194", "2025_SFW": "802", "2025_SFJ": "1535"}, "Average working days (New joiners included)": {"2024_SFCO": "275", "2024_SFF": "265", "2024_SFW": "265", "2024_SFJ": "270", "2025_SFCO": "265", "2025_SFF": "272", "2025_SFW": "272", "2025_SFJ": "270"}, "Attendance bonus:": {"2024_SFCO": "0", "2024_SFF": "8190025", "2024_SFW": "2599750", "2024_SFJ": "6542875", "2025_SFCO": "0", "2025_SFF": "945877.2727272727", "2025_SFW": "280400", "2025_SFJ": "725902.2727272727"}, "Average late days": {"2024_SFCO": "58", "2024_SFF": "21", "2024_SFW": "27", "2024_SFJ": "28", "2025_SFCO": "45", "2025_SFF": "18", "2025_SFW": "25", "2025_SFJ": "30"}, "Average late %": {"2024_SFCO": "23", "2024_SFF": "9", "2024_SFW": "11", "2024_SFJ": "11", "2025_SFCO": "19", "2025_SFF": "8", "2025_SFW": "10", "2025_SFJ": "13"}, "Average early out days": {"2024_SFCO": "32", "2024_SFF": "31", "2024_SFW": "25", "2024_SFJ": "6", "2025_SFCO": "30", "2025_SFF": "29", "2025_SFW": "19", "2025_SFJ": "9"}, "Average late % of staff": {"2024_SFCO": "23", "2024_SFF": "13", "2024_SFW": "19", "2024_SFJ": "18", "2025_SFCO": "30", "2025_SFF": "10", "2025_SFW": "16", "2025_SFJ": "20"}, "Average late % of worker": {"2024_SFCO": "0", "2024_SFF": "7", "2024_SFW": "8", "2024_SFJ": "9", "2025_SFCO": "0", "2025_SFF": "7", "2025_SFW": "7.6", "2025_SFJ": "11"}, "No of staff entitled for CL-SL": {"2024_SFCO": "17", "2024_SFF": "203", "2024_SFW": "95", "2024_SFJ": "4", "2025_SFCO": "13", "2025_SFF": "221", "2025_SFW": "14", "2025_SFJ": "2"}, "No of worker entitled for CL-SL": {"2024_SFCO": "0", "2024_SFF": "1186", "2024_SFW": "386", "2024_SFJ": "1176", "2025_SFCO": "0", "2025_SFF": "1250", "2025_SFW": "525", "2025_SFJ": "1214"}, "CL-SL payble amount staff": {"2024_SFCO": "121355", "2024_SFF": "679412", "2024_SFW": "516106", "2024_SFJ": "27723", "2025_SFCO": "86030", "2025_SFF": "3593085", "2025_SFW": "101867", "2025_SFJ": "20307"}, "CL-SL payble amount worker": {"2024_SFCO": "0", "2024_SFF": "5180147", "2024_SFW": "2299576", "2024_SFJ": "6579726", "2025_SFCO": "0", "2025_SFF": "9803928", "2025_SFW": "3966849", "2025_SFJ": "9230939"}, "CL-SL payable days staff": {"2024_SFCO": "227", "2024_SFF": "2169", "2024_SFW": "1102", "2024_SFJ": "46", "2025_SFCO": "152", "2025_SFF": "3433", "2025_SFW": "169", "2025_SFJ": "33"}, "CL-SL payable days worker": {"2024_SFCO": "0", "2024_SFF": "9340", "2024_SFW": "5190", "2024_SFJ": "14273", "2025_SFCO": "0", "2025_SFF": "1250", "2025_SFW": "525", "2025_SFJ": "1214"}, "No of staff entitled for EL": {"2024_SFCO": "128", "2024_SFF": "221", "2024_SFW": "128", "2024_SFJ": "159", "2025_SFCO": "130", "2025_SFF": "214", "2025_SFW": "137", "2025_SFJ": "149"}, "No of worker entitled for EL": {"2024_SFCO": "0", "2024_SFF": "1250", "2024_SFW": "362", "2024_SFJ": "974", "2025_SFCO": "0", "2025_SFF": "1480", "2025_SFW": "449", "2025_SFJ": "1047"}, "EL payble amount staff": {"2024_SFCO": "3217568", "2024_SFF": "3593085", "2024_SFW": "2045244", "2024_SFJ": "2950754", "2025_SFCO": "3528197", "2025_SFF": "3502743", "2025_SFW": "2292264", "2025_SFJ": "2581821"}, "EL payble amount worker": {"2024_SFCO": "0", "2024_SFF": "9803928", "2024_SFW": "2621794", "2024_SFJ": "7537093", "2025_SFCO": "0", "2025_SFF": "12824402", "2025_SFW": "3943136", "2025_SFJ": "8752933"}, "EL payable days staff": {"2024_SFCO": "2038", "2024_SFF": "3433", "2024_SFW": "2104", "2024_SFJ": "2689", "2025_SFCO": "2115.4", "2025_SFF": "3360.3", "2025_SFW": "2219.68", "2025_SFJ": "2407"}, "EL payable days worker": {"2024_SFCO": "0", "2024_SFF": "21389", "2024_SFW": "5930", "2024_SFJ": "16277", "2025_SFCO": "0", "2025_SFF": "26298", "2025_SFW": "8402.96", "2025_SFJ": "17743"}, "Average absenteeism rate": {"2024_SFCO": "0.23", "2024_SFF": "0.29", "2024_SFW": "0.46", "2024_SFJ": "0.1705", "2025_SFCO": "0.6868545454545455", "2025_SFF": "2.0665454545454547", "2025_SFW": "2.1572727272727272", "2025_SFJ": "1.083709090909091"}, "Average biological age of employees:": {"2024_SFCO": "11", "2024_SFF": "33", "2024_SFW": "31", "2024_SFJ": "31", "2025_SFCO": "37.18181818181818", "2025_SFF": "33.17363636363636", "2025_SFW": "33.12818181818182", "2025_SFJ": "31.927272727272726"}, "Average length of service of employees:": {"2024_SFCO": "7.56", "2024_SFF": "4.17", "2024_SFW": "3.7", "2024_SFJ": "2.83", "2025_SFCO": "8.129090909090909", "2025_SFF": "4.380909090909092", "2025_SFW": "3.8900000000000006", "2025_SFJ": "3.222727272727272"}, "Breakfast allowance:": {"2024_SFCO": "3850", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "2280", "2025_SFCO": "1180", "2025_SFF": "5890", "2025_SFW": "6518", "2025_SFJ": "2683"}, "Dinner allowance and Night allowance": {"2024_SFCO": "208790", "2024_SFF": "428160", "2024_SFW": "0", "2024_SFJ": "858044", "2025_SFCO": "24804.545454545456", "2025_SFF": "33285.90909090909", "2025_SFW": "17174.136363636364", "2025_SFJ": "53440.545454545456"}, "External cleaning service amount": {"2024_SFCO": "0", "2024_SFF": "8555955", "2024_SFW": "2999185", "2024_SFJ": "4345169", "2025_SFCO": "0", "2025_SFF": "6003298", "2025_SFW": "2648287", "2025_SFJ": "2719014"}, "External security service amount": {"2024_SFCO": "1509346", "2024_SFF": "3529109", "2024_SFW": "0", "2024_SFJ": "2712330", "2025_SFCO": "10", "2025_SFF": "18", "2025_SFW": "0", "2025_SFJ": "12.363636363636363"}, "Employee (Female):": {"2024_SFCO": "12", "2024_SFF": "1347", "2024_SFW": "178", "2024_SFJ": "860", "2025_SFCO": "7.090909090909091", "2025_SFF": "1340.5454545454545", "2025_SFW": "159.1818181818182", "2025_SFJ": "868.4545454545455"}, "Employee (Male):": {"2024_SFCO": "146", "2024_SFF": "860", "2024_SFW": "600", "2024_SFJ": "675", "2025_SFCO": "158", "2025_SFF": "914.8181818181819", "2025_SFW": "658.0909090909091", "2025_SFJ": "678.6363636363636"}, "Employee (service length 5 years or above):": {"2024_SFCO": "14", "2024_SFF": "753", "2024_SFW": "244", "2024_SFJ": "386", "2025_SFCO": "85.9090909090909", "2025_SFF": "671.2727272727273", "2025_SFW": "241", "2025_SFJ": "414.54545454545456"}, "Employee (service length below 5 years):": {"2024_SFCO": "14", "2024_SFF": "1455", "2024_SFW": "538", "2024_SFJ": "1145", "2025_SFCO": "71.18181818181819", "2025_SFF": "1563.5454545454545", "2025_SFW": "576.3636363636364", "2025_SFJ": "1129.3636363636363"}, "Employee (staff):": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "161", "2025_SFF": "338", "2025_SFW": "194", "2025_SFJ": "210"}, "Employee (worker):": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "0", "2025_SFF": "1930", "2025_SFW": "625", "2025_SFJ": "1340"}, "Employee retention number": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "2.6363636363636362", "2025_SFF": "65.36363636363636", "2025_SFW": "17.636363636363637", "2025_SFJ": "48.63636363636363"}, "Employee retention rate": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "90.9090909090909", "2025_SFF": "95.06181818181818", "2025_SFW": "94.83636363636364", "2025_SFJ": "96.80363636363636"}, "Employee turnover number/Outgoing people": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "2.6363636363636362", "2025_SFF": "59.90909090909091", "2025_SFW": "15.363636363636363", "2025_SFJ": "46.63636363636363"}, "Employee turnover rate": {"2024_SFCO": "0.035800000000000005", "2024_SFF": "5.5964", "2024_SFW": "2.8592", "2024_SFJ": "0.3569", "2025_SFCO": "1.6827272727272726", "2025_SFF": "2.6854545454545455", "2025_SFW": "1.869090909090909", "2025_SFJ": "3.1345454545454547"}, "Employee turnover rate: maternity": {"2024_SFCO": "0", "2024_SFF": "22", "2024_SFW": "9", "2024_SFJ": "6", "2025_SFCO": "0", "2025_SFF": "0.629090909090909", "2025_SFW": "0.09090909090909091", "2025_SFJ": "0.18181818181818182"}, "Festival bonus": {"2024_SFCO": "4550695", "2024_SFF": "31584247", "2024_SFW": "16721978", "2024_SFJ": "22962764", "2025_SFCO": "498272.7272727273", "2025_SFF": "3259679.909090909", "2025_SFW": "1241021.7272727273", "2025_SFJ": "2335593.727272727"}, "Gross salary & other charges (External Cleaning service):": {"2024_SFCO": "0", "2024_SFF": "8656996", "2024_SFW": "2589583", "2024_SFJ": "4345169", "2025_SFCO": "0", "2025_SFF": "545754.3636363636", "2025_SFW": "240753.36363636365", "2025_SFJ": "247183.0909090909"}, "Gross salary & other charges (External Security service):": {"2024_SFCO": "1509346", "2024_SFF": "3529109", "2024_SFW": "0", "2024_SFJ": "2712330", "2025_SFCO": "1509346", "2025_SFF": "3483034", "2025_SFW": "0", "2025_SFJ": "2667509"}, "Gross salary average/per employee:": {"2024_SFCO": "36690.4566025641", "2024_SFF": "17591.8275", "2024_SFW": "19500.880833333333", "2024_SFJ": "19549.540833333333", "2025_SFCO": "47684.65972072773", "2025_SFF": "17799.18181818182", "2025_SFW": "38297.36363636364", "2025_SFJ": "19258.119545454545"}, "Salary increment amount of staff": {"2024_SFCO": "0", "2024_SFF": "612109", "2024_SFW": "414055", "2024_SFJ": "381184", "2025_SFCO": "0", "2025_SFF": "620600", "2025_SFW": "512435", "2025_SFJ": "383440"}, "Salary increment amount of worker": {"2024_SFCO": "0", "2024_SFF": "1281857", "2024_SFW": "385066", "2024_SFJ": "953189", "2025_SFCO": "0", "2025_SFF": "1668555", "2025_SFW": "5103386", "2025_SFJ": "1145256"}, "Gross salary of incoming employees:": {"2024_SFCO": "107450", "2024_SFF": "1897322", "2024_SFW": "799121", "2024_SFJ": "1681422", "2025_SFCO": "107136.36363636363", "2025_SFF": "1257747.5454545454", "2025_SFW": "352952.45454545453", "2025_SFJ": "866906.8181818182"}, "Gross salary of outgoing employees:": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "101886.36363636363", "2025_SFF": "1061706.3636363635", "2025_SFW": "246984.72727272726", "2025_SFJ": "809848.2727272727"}, "Gross salary total of whole workforce of the company:": {"2024_SFCO": "68127927", "2024_SFF": "492358076", "2024_SFW": "206664200", "2024_SFJ": "352707831", "2025_SFCO": "7857893.909090909", "2025_SFF": "43715314.09090909", "2025_SFW": "17445175", "2025_SFJ": "30381663.272727273"}, "Holiday allowance": {"2024_SFCO": "396160", "2024_SFF": "65400", "2024_SFW": "246490", "2024_SFJ": "319426", "2025_SFCO": "78045.45454545454", "2025_SFF": "19166.181818181816", "2025_SFW": "114603.27272727272", "2025_SFJ": "36730.63636363636"}, "Humanitarian grant (internal fund):": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "0", "2025_SFF": "0", "2025_SFW": "0", "2025_SFJ": "0"}, "Job advertisement: Bdjobs": {"2024_SFCO": "13170", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "0", "2025_SFF": "0", "2025_SFW": "0", "2025_SFJ": "0"}, "Lunch allowance:": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "24168.363636363636", "2025_SFF": "4221.363636363636", "2025_SFW": "19722.727272727272", "2025_SFJ": "1062.7272727272727"}, "Lunch subsidy": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "34598.5", "2025_SFF": "4122.5", "2025_SFW": "19747.85714285714", "2025_SFJ": "5000"}, "Maternity benefit:": {"2024_SFCO": "0", "2024_SFF": "2491807", "2024_SFW": "390698", "2024_SFJ": "2129804", "2025_SFCO": "0", "2025_SFF": "371981.8181818182", "2025_SFW": "18103.454545454544", "2025_SFJ": "219897.9090909091"}, "Maternity petitions:": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "0", "2025_SFF": "5.7272727272727275", "2025_SFW": "0.18181818181818182", "2025_SFJ": "5.545454545454546"}, "Mobile allowance:": {"2024_SFCO": "406450", "2024_SFF": "87750", "2024_SFW": "108137", "2024_SFJ": "101200", "2025_SFCO": "42872.72727272727", "2025_SFF": "7690.909090909091", "2025_SFW": "10363.636363636364", "2025_SFJ": "8100"}, "New hires/Incoming/New recruited employees (total new entry in ERP):": {"2024_SFCO": "21", "2024_SFF": "817", "2024_SFW": "328", "2024_SFJ": "538", "2025_SFCO": "0", "2025_SFF": "0", "2025_SFW": "0", "2025_SFJ": "0"}, "Overtime expenses:": {"2024_SFCO": "0", "2024_SFF": "78782262", "2024_SFW": "30195119", "2024_SFJ": "60720439", "2025_SFCO": "0", "2025_SFF": "5751884.181818182", "2025_SFW": "2712475", "2025_SFJ": "2416259.909090909"}, "Overtime hours:": {"2024_SFCO": "0", "2024_SFF": "1092975", "2024_SFW": "376233", "2024_SFJ": "828844", "2025_SFCO": "0", "2025_SFF": "75240", "2025_SFW": "37160.63636363636", "2025_SFJ": "37413.63636363636"}, "Service benefit/gratuity": {"2024_SFCO": "1873686", "2024_SFF": "10419085", "2024_SFW": "2412664", "2024_SFJ": "2030048", "2025_SFCO": "300933.9390909091", "2025_SFF": "1025930.3636363636", "2025_SFW": "261548.88", "2025_SFJ": "226871.72727272726"}, "Tiffin/iftar allowance:": {"2024_SFCO": "358625", "2024_SFF": "5409934", "2024_SFW": "3248749", "2024_SFJ": "3283715", "2025_SFCO": "49257.27272727273", "2025_SFF": "548332.2727272727", "2025_SFW": "498066.8181818182", "2025_SFJ": "248591.81818181818"}, "Transportation": {"2024_SFCO": "0", "2024_SFF": "0", "2024_SFW": "0", "2024_SFJ": "0", "2025_SFCO": "262750.9090909091", "2025_SFF": "91280.18181818182", "2025_SFW": "136176", "2025_SFJ": "64277.90909090909"}};
+        var chart = null;
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+            const btn = document.querySelector('.toggle-btn');
+            btn.textContent = sidebar.classList.contains('hidden') ? '→ Show Menu' : '← Hide Menu';
+        }
+
+        function setActive(li) {
+            document.querySelectorAll('#metricList li').forEach(el => el.classList.remove('active'));
+            li.classList.add('active');
+        }
+
+        function loadMetric(metric) {
+            const clickedLi = event ? event.target : document.querySelector('#metricList li');
+            setActive(clickedLi);
+
+            var d = data[metric];
+            if (!d) return;
+
+            var units = ['SFCO', 'SFF', 'SFW', 'SFJ'];
+            var total2024 = 0;
+            var total2025 = 0;
+            var unitData2024 = [];
+            var unitData2025 = [];
+            var isNumeric = true;
+
+            units.forEach(u => {
+                var v24 = parseFloat(d['2024_' + u].replace(/,/g, '')) || 0;
+                var v25 = parseFloat(d['2025_' + u].replace(/,/g, '')) || 0;
+                if (isNaN(v24) || isNaN(v25)) isNumeric = false;
+                total2024 += v24;
+                total2025 += v25;
+                unitData2024.push(v24);
+                unitData2025.push(v25);
+            });
+
+            var yoy = total2024 !== 0 ? ((total2025 - total2024) / total2024 * 100).toFixed(1) : 0;
+            var variance = yoy > 0 ? '↑ INCREASE' : (yoy < 0 ? '↓ DECREASE' : 'NO CHANGE');
+            var varianceClass = yoy > 0 ? 'text-success' : (yoy < 0 ? 'text-danger' : 'text-muted');
+
+            var content = `
+                <h3 class="mb-3">${metric}</h3>
+                <p class="text-muted mb-4">Comparative Analysis of ${metric.toLowerCase()} across units.</p>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>TOTAL 2024</h5>
+                                <h4 class="text-primary">${total2024.toLocaleString()}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>TOTAL 2025</h5>
+                                <h4 class="text-indigo">${total2025.toLocaleString()}</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body variance-card">
+                                <h5>YOY VARIANCE</h5>
+                                <h4 class="${varianceClass}">${Math.abs(yoy)}% ${variance}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('content').innerHTML = content;
+
+            var tb = '';
+            units.forEach(u => {
+                var raw24 = d['2024_' + u].replace(/,/g, '');
+                var raw25 = d['2025_' + u].replace(/,/g, '');
+                var v24 = parseFloat(raw24) || 0;
+                var v25 = parseFloat(raw25) || 0;
+                var diff = v25 - v24;
+                var pct = v24 !== 0 ? (diff / v24 * 100).toFixed(1) : (v25 > 0 ? '∞' : '0');
+                var diffSign = diff > 0 ? '+' : (diff === 0 ? '' : '');
+                var pctSign = parseFloat(pct) > 0 ? '+' : (parseFloat(pct) === 0 ? '' : '');
+                var diffClass = diff > 0 ? 'text-success' : (diff < 0 ? 'text-danger' : 'text-muted');
+                var pctClass = parseFloat(pct) > 0 ? 'text-success' : (parseFloat(pct) < 0 ? 'text-danger' : 'text-muted');
+                tb += `<tr>
+                    <td><strong>${u}</strong></td>
+                    <td>${d['2024_' + u]}</td>
+                    <td>${d['2025_' + u]}</td>
+                    <td class="${diffClass}">${diffSign}${diff.toLocaleString()}</td>
+                    <td class="${pctClass}">${pctSign}${pct}%</td>
+                </tr>`;
+            });
+            document.getElementById('tableBody').innerHTML = tb;
+
+            var ctx = document.getElementById('trendChart').getContext('2d');
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: units,
+                    datasets: [{
+                        label: '2024',
+                        data: unitData2024,
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 8,
+                    }, {
+                        label: '2025',
+                        data: unitData2025,
+                        backgroundColor: '#8b5cf6',
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const firstLi = document.querySelector('#metricList li');
+            if (firstLi) {
+                const firstMetric = firstLi.textContent.trim();
+                loadMetric(firstMetric);
+                firstLi.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
